@@ -1,0 +1,27 @@
+name: Sweep script tests
+
+on:
+  pull_request:
+    paths:
+      - "scripts/sweep.ts"
+      - "scripts/sweep-comments.ts"
+      - "scripts/sweep-comments.test.ts"
+      - ".github/workflows/sweep-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run sweep comment pagination tests
+        run: node --experimental-strip-types --test scripts/sweep-comments.test.ts

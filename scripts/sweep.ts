@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 
 import { lifecycle, STALE_UPVOTE_THRESHOLD } from "./issue-lifecycle.ts";
+import { hasHumanCommentAfterLabel } from "./sweep-comments.ts";
 
 // --
 
@@ -124,11 +125,10 @@ async function closeExpired(owner: string, repo: string) {
         // Skip if a non-bot user commented after the label was applied.
         // The triage workflow should remove lifecycle labels on human
         // activity, but check here too as a safety net.
-        const comments = await githubRequest<any[]>(
-          `${base}/comments?since=${labeledAt.toISOString()}&per_page=100`
-        );
-        const hasHumanComment = comments.some(
-          (c) => c.user && c.user.type !== "Bot"
+        const hasHumanComment = await hasHumanCommentAfterLabel(
+          githubRequest,
+          `${base}/comments`,
+          labeledAt
         );
         if (hasHumanComment) {
           console.log(
